@@ -89,6 +89,22 @@ Installing
 
 Available on [hex.pm](https://hex.pm/packages/pcsc)
 
+Building from source
+--------------------
+
+On macOS (`Darwin`), `pcsc` links against `PCSC.framework` by default:
+
+- `PCSC_LIBS=-framework PCSC`
+
+On other operating systems, `pcsc` resolves PC/SC flags via `pkg-config`
+(`libpcsclite`) by default.
+
+For Nerves cross-compilation, when `NERVES_SDK_SYSROOT` is set and
+`PCSC_CFLAGS`/`PCSC_LIBS` are not set, the Makefile uses:
+
+- `-I$(NERVES_SDK_SYSROOT)/usr/include/PCSC`
+- `-L$(NERVES_SDK_SYSROOT)/usr/lib -lpcsclite`
+
 API docs
 --------
 

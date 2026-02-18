@@ -18,9 +18,9 @@ C_SRC_OUTPUT ?= $(CURDIR)/../priv/$(PROJECT).so
 UNAME_SYS := $(shell uname -s)
 ifeq ($(UNAME_SYS), Darwin)
 	CC ?= cc
-	CFLAGS ?= -O2 -std=gnu99 -arch x86_64 -finline-functions -Wall -Wmissing-prototypes
-	CXXFLAGS ?= -O2 -arch x86_64 -finline-functions -Wall
-	LDFLAGS ?= -arch x86_64 -flat_namespace -undefined suppress
+	CFLAGS ?= -O2 -std=gnu99 -finline-functions -Wall -Wmissing-prototypes
+	CXXFLAGS ?= -O2 -finline-functions -Wall
+	LDFLAGS ?= -flat_namespace -undefined suppress
 else ifeq ($(UNAME_SYS), FreeBSD)
 	CC ?= cc
 	CFLAGS ?= -O2 -std=gnu99 -finline-functions -Wall -Wmissing-prototypes
@@ -41,8 +41,17 @@ CXXFLAGS += -fPIC -I $(ERTS_INCLUDE_DIR) -I $(ERL_INTERFACE_INCLUDE_DIR)
 LDLIBS += -L $(ERL_INTERFACE_LIB_DIR) -lei
 LDFLAGS += -shared
 
+ifneq ($(strip $(NERVES_SDK_SYSROOT)),)
+PCSC_CFLAGS	?= -I$(NERVES_SDK_SYSROOT)/usr/include/PCSC
+PCSC_LIBS	?= -L$(NERVES_SDK_SYSROOT)/usr/lib -lpcsclite
+else ifeq ($(UNAME_SYS), Darwin)
+PCSC_CFLAGS	?= $(shell pkg-config --cflags libpcsclite)
+PCSC_LIBS	?= -framework PCSC
+else
 PCSC_CFLAGS	?= $(shell pkg-config --cflags libpcsclite)
 PCSC_LIBS	?= $(shell pkg-config --libs libpcsclite)
+endif
+
 CFLAGS 		+= $(PCSC_CFLAGS)
 CXXFLAGS 	+= $(PCSC_CFLAGS)
 LDLIBS 		+= $(PCSC_LIBS)
